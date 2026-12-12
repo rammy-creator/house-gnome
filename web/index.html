@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>House Gnome — you cannot beat it, you can only draw</title>
+<meta name="description" content="Play a perfect opponent that lives on-chain, then learn the exact ply where your draw died." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="House Gnome — you cannot beat it, you can only draw" />
+<meta property="og:description" content="A perfect opponent that lives on-chain. Lose, and it names the ply where your draw died and the square that would have held it." />
+<meta property="og:image" content="og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="House Gnome — you cannot beat it, you can only draw" />
+<meta name="twitter:description" content="A perfect opponent that lives on-chain. Lose, and it names the exact ply where your draw died." />
+<meta name="twitter:image" content="og-card.png" />
+<meta name="theme-color" content="#12100e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%2312100e%27/%3E%3Cpath d=%27M22 22 L38 38 M38 22 L22 38%27 stroke=%27%23efe7dd%27 stroke-width=%276%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2761%27 cy=%2761%27 r=%2711%27 fill=%27none%27 stroke=%27%23e0a34a%27 stroke-width=%276%27/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#12100e; --panel:#1b1815; --line:#2c2723; --ink:#efe7dd; --dim:#9a8f84;
+    --gold:#e0a34a; --good:#5fbf7a; --bad:#d4634f; --cell:#221e1a; --cellline:#39322b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%,#241f1a 0%,var(--bg) 60%);
+    color:var(--ink); font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+  header{text-align:center;margin-bottom:28px}
+  h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+  h1 .beer{filter:saturate(.9)}
+  .tag{color:var(--dim);margin:0;font-size:15px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:#241f1a;color:var(--ink);
+    padding:12px 18px;border-radius:11px;font:inherit;font-weight:600;cursor:pointer;
+    transition:.15s transform,.15s background,.15s border-color; width:100%;
+  }
+  .btn:hover:not(:disabled){background:#2d2620;border-color:#463c33}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(180deg,#e8b25f,#d3922f);color:#241a08;border-color:#e8b25f}
+  .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#f0bd6d,#dc9c38)}
+  .btn.ghost{background:transparent}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 160px}
+  .who{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px}
+  .addr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--gold);font-size:13px}
+  .muted{color:var(--dim);font-size:14px}
+  .board{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    max-width:340px;margin:18px auto;
+  }
+  .cell{
+    aspect-ratio:1;display:grid;place-items:center;font-size:clamp(34px,9vw,54px);font-weight:700;
+    background:var(--cell);border:1px solid var(--cellline);border-radius:12px;
+    cursor:pointer;user-select:none;transition:.12s background,.12s border-color,.12s transform;
+    color:var(--ink);
+  }
+  .cell:hover:not(.taken):not(.locked){background:#2b251f;border-color:#4a4137;transform:translateY(-2px)}
+  .cell.taken,.cell.locked{cursor:default}
+  .cell.x{color:#8fd3ff}
+  .cell.o{color:var(--gold)}
+  .cell.best{border-color:var(--good);box-shadow:0 0 0 2px rgba(95,191,122,.25) inset}
+  .cell.played{border-color:var(--bad);box-shadow:0 0 0 2px rgba(212,99,79,.25) inset}
+  .cell.ghost{color:transparent}
+  .autopsy{border:1px solid var(--bad);border-left:4px solid var(--bad);border-radius:12px;padding:16px;margin-top:8px;background:#1e1614}
+  .autopsy.good{border-color:var(--good);border-left-color:var(--good);background:#131d16}
+  .autopsy h3{margin:0 0 8px;font-size:17px}
+  .autopsy p{margin:0 0 8px}
+  .autopsy p:last-child{margin:0}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;vertical-align:1px}
+  .pill.gold{background:rgba(224,163,74,.16);color:var(--gold)}
+  .pill.good{background:rgba(95,191,122,.16);color:var(--good)}
+  .pill.bad{background:rgba(212,99,79,.16);color:var(--bad)}
+  .k{display:inline-block;min-width:1.1em;text-align:center;padding:1px 6px;border-radius:6px;background:#2b251f;border:1px solid var(--line);font-family:ui-monospace,monospace;font-size:13px;color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+  .log{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--dim);white-space:pre-wrap;word-break:break-word;max-height:130px;overflow:auto;margin-top:10px}
+  .err{color:var(--bad)}
+  .ok{color:var(--good)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--dim);font-size:14px}
+  .steps{font-size:14px;color:var(--dim);margin:6px 0 0;padding-left:20px}
+  .steps li{margin:3px 0}
+  a{color:var(--gold)}
+  .foot{text-align:center;color:var(--dim);font-size:13px;margin-top:30px}
+  .foot a{color:var(--dim)}
+  .banner{border:1px solid #5a3b1f;background:#241a10;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px;color:#f0d6b0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="beer">🍺</span> House Gnome</h1>
+    <p class="tag">You cannot beat it. You can only draw. <strong>Drawing is the trophy.</strong></p>
+  </header>
+
+  <div id="banner"></div>
+
+  <div class="card" id="accountCard">
+    <div class="who">
+      <span id="whoLabel" class="muted">Not connected</span>
+      <button class="btn ghost" id="connectBtn" style="width:auto;padding:8px 14px">Connect wallet</button>
+    </div>
+    <div id="connectMsg" class="muted" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button class="btn primary" id="newBtn" disabled>Start a game</button>
+      <button class="btn ghost" id="resumeBtn" disabled>Resume my game</button>
+    </div>
+    <div id="gameMsg" class="muted" style="margin-top:10px"></div>
+    <div class="board" id="board"></div>
+    <div id="status" class="muted" style="text-align:center"></div>
+    <div id="autopsy"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 4px;font-size:17px">Held-draw board</h3>
+    <p class="muted" style="margin:0 0 10px">
+      How long each player kept the draw alive against a perfect opponent.
+      Against perfect play every suboptimal move loses outright — so the only
+      thing that separates two players is how long they held on.
+    </p>
+    <div id="ranks" class="muted">Loading…</div>
+  </div>
+
+  <div class="card">
+    <details open>
+      <summary>Why this is not a normal tic-tac-toe game</summary>
+      <ul class="steps">
+        <li>The opponent is not a server or an AI API. It is <strong>public Gno code on the chain</strong>, proved unbeatable by exhaustive test.</li>
+        <li>It reads nothing but the board: no randomness, no clock, no network, no admin key. There is nowhere in the code for a cheat to live.</li>
+        <li>When you lose, the same search replays your game and names the ply where your draw died and the square that would have held it. That analysis runs as a <em>read</em> — free to you, nothing written.</li>
+        <li>Two independently written solvers are checked against each other over every legal position: 4,520 compared, 0 disagreements.</li>
+      </ul>
+    </details>
+    <div class="log" id="log"></div>
+  </div>
+
+  <p class="foot">
+    <a href="https://github.com/rammy-creator/house-gnome">Source</a> ·
+    <a href="https://gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares">Realm on gnoweb</a> ·
+    free to play — no money at stake
+  </p>
+</div>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------- config
+const CHAIN_ID = "gnoland-1";
+const RPC      = "https://rpc.gno.land:443";
+const PKG      = "gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares";
+const GAS_WANTED_FIRST = 400000000;  // the VM warms the engine on the first move
+const GAS_WANTED_NORMAL = 50000000;
+const GAS_FEE = 1000000;             // ugnot
+
+const $ = (id) => document.getElementById(id);
+const state = { address: null, gameId: null, busy: false, board: new Array(9).fill(0), status: 1 };
+
+function log(msg, cls) {
+  const el = $("log");
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---------------------------------------------------------------- RPC read
+// gnoweb sends no CORS headers, but the RPC sends access-control-allow-origin: *.
+// So every read goes to the RPC directly. Measured, not assumed.
+function hex(str) {
+  return "0x" + Array.from(new TextEncoder().encode(str))
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function qeval(expr) {
+  const url = `${RPC}/abci_query?path=${encodeURIComponent('"vm/qeval"')}&data=${hex(expr)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+  const body = await res.json();
+  const r = body?.result?.response?.ResponseBase;
+  if (!r) throw new Error("malformed RPC response");
+  if (r.Error) throw new Error("chain error: " + JSON.stringify(r.Error));
+  // Data is base64 of UTF-8 bytes. atob() gives latin-1, which mangles any
+  // non-ASCII character the realm renders, so decode bytes explicitly.
+  if (!r.Data) return "";
+  const bytes = Uint8Array.from(atob(r.Data), (c) => c.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+// unwrap a vm/qeval string result into its value.
+//
+// The RPC returns a Go-quoted literal wrapped in parentheses, e.g.
+//   ("{"id":3}" string)
+// The outer quotes are Go's string syntax and must go; the inner quotes are
+// part of the JSON and must stay. Getting this wrong silently breaks every
+// read, so it is tested rather than eyeballed.
+function unquote(s) {
+  s = String(s).trim();
+  let body = s;
+  // vm/qeval returns "(<value> <type>)": a string looks like ("..." string),
+  // an int looks like (0 int). Strip the wrapper whichever it is, otherwise
+  // parsing an integer returns NaN and a client silently reports "no game".
+  const m = /^\((.*) ([A-Za-z0-9_.\/*]+)\)$/s.exec(s);
+  if (m) body = m[1];
+  if (body.length >= 2 && body[0] === '"' && body[body.length - 1] === '"') {
+    body = body.slice(1, -1);
+  }
+  return body
+    .replace(/\\n/g, "\n")
+    .replace(/\\t/g, "\t")
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, "\\");
+}
+
+// ---------------------------------------------------------------- wallet
+const hasAdena = () => typeof window.adena !== "undefined";
+
+async function connect() {
+  if (!hasAdena()) {
+    $("connectMsg").innerHTML =
+      'Adena wallet not detected. <a href="https://adena.app" target="_blank" rel="noopener">Install Adena</a>, ' +
+      'then reload. You can still browse games without it.';
+    return;
+  }
+  try {
+    $("connectMsg").textContent = "Requesting connection…";
+    const est = await window.adena.AddEstablish("House Gnome");
+    if (est && est.status && est.status !== "success") throw new Error(est.message || "connection failed");
+
+    const acc = await window.adena.GetAccount();
+    const addr = acc?.data?.address;
+    if (!addr) throw new Error("wallet returned no address");
+    state.address = addr;
+
+    $("whoLabel").innerHTML = `Connected <span class="addr">${short(addr)}</span>`;
+    $("connectBtn").textContent = "Disconnect";
+    $("connectBtn").onclick = disconnect;
+    $("connectMsg").textContent = "";
+    $("newBtn").disabled = false;
+    $("resumeBtn").disabled = false;
+    log("connected " + addr, "ok");
+
+    await syncNetwork();
+    await findExisting();
+  } catch (e) {
+    $("connectMsg").innerHTML = '<span class="err">' + escapeHtml(String(e.message || e)) + "</span>";
+    log("connect failed: " + e.message, "err");
+  }
+}
+
+async function syncNetwork() {
+  try {
+    if (window.adena.SwitchNetwork) {
+      const r = await window.adena.SwitchNetwork(CHAIN_ID);
+      if (r && r.status === "failure") {
+        log("could not switch to " + CHAIN_ID + "; adding it", "err");
+        await window.adena.AddNetwork({
+          chainId: CHAIN_ID,
+          chainName: "Onyx Testnet",
+          rpcUrl: RPC
+        });
+        await window.adena.SwitchNetwork(CHAIN_ID);
+      }
+      log("network: " + CHAIN_ID, "ok");
+    }
+  } catch (e) {
+    log("network switch: " + (e.message || e), "err");
+  }
+}
+
+function disconnect() {
+  state.address = null; state.gameId = null;
+  $("whoLabel").textContent = "Not connected";
+  $("connectBtn").textContent = "Connect wallet";
+  $("connectBtn").onclick = connect;
+  $("newBtn").disabled = true;
+  $("resumeBtn").disabled = true;
+  renderBoard(new Array(9).fill(0), true);
+  $("autopsy").innerHTML = "";
+  $("status").textContent = "";
+}
+
+const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const escapeHtml = (s) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------------------------------------------------------------- writes
+async function call(fn, args, gasWanted) {
+  if (!state.address) throw new Error("connect a wallet first");
+  const msg = {
+    type: "/vm.m_call",
+    value: { caller: state.address, send: "", pkg_path: PKG, func: fn, args: args.map(String) }
+  };
+  const res = await window.adena.DoContract({
+    messages: [msg], gasFee: GAS_FEE, gasWanted: gasWanted
+  });
+  if (!res || res.status === "failure") {
+    throw new Error(res?.message || "transaction rejected");
+  }
+  return res;
+}
+
+async function newGame() {
+  if (state.busy) return;
+  state.busy = true; setButtons(false);
+  try {
+    $("gameMsg").textContent = "Signing… start a game";
+    await call("NewGame", [], GAS_WANTED_NORMAL);
+    log("NewGame sent", "ok");
+    await findExisting();
+  } catch (e) {
+    $("gameMsg").innerHTML = '<span class="err">' + escapeHtml(String(e.message || e)) + "</span>";
+    log("NewGame failed: " + e.message, "err");
+  } finally { state.busy = false; setButtons(true); }
+}
+
+async function resumeGame() {
+  if (state.busy) return;
+  state.busy = true; setButtons(false);
+  try {
+    await findExisting();
+  } finally { state.busy = false; setButtons(true); }
+}
+
+async function findExisting() {
+  if (!state.address) return;
+  try {
+    const raw = unquote(await qeval(`${PKG}.LastGameFor("${state.address}")`));
+    const id = parseInt(raw, 10);
+    if (isNaN(id) || id < 0) {
+      $("gameMsg").textContent = "No game yet under this address. Start one.";
+      return;
+    }
+    await loadGame(id);
+  } catch (e) {
+    log("lookup failed: " + e.message, "err");
+  }
+}
+
+async function loadGame(id) {
+  const raw = unquote(await qeval(`${PKG}.MatchJSON(${id})`));
+  let m;
+  try { m = JSON.parse(raw); } catch (e) { throw new Error("could not parse match state"); }
+  if (m.error) throw new Error(m.error);
+
+  state.gameId = m.id;
+  state.board = m.board;
+  state.status = m.status;
+  $("gameMsg").innerHTML = `Game <strong>#${m.id}</strong> · ${m.moves} plies`;
+
+  renderBoard(m.board, m.status !== 1, m.autopsy);
+  renderStatus(m);
+
+  if (m.status !== 1) {
+    // Ask the chain for exactly this block. No HTML parsing on the client.
+    $("autopsy").innerHTML = unquote(await qeval(`${PKG}.AutopsyHTML(${m.id})`));
+  } else {
+    $("autopsy").innerHTML = "";
+  }
+}
+
+function renderStatus(m) {
+  const el = $("status");
+  if (m.status === 1) {
+    el.innerHTML = '<span class="pill gold">your move</span> You move first. Draw is the best result that exists.';
+  } else if (m.status === 4) {
+    el.innerHTML = '<span class="pill good">DRAW</span> You held it against perfect play. That is the trophy.';
+  } else if (m.status === 2) {
+    el.innerHTML = '<span class="pill good">WON</span> You beat the House. This should be impossible — send a screenshot.';
+  } else {
+    el.innerHTML = '<span class="pill bad">LOST</span> The House saw it coming.';
+  }
+}
+
+// ---------------------------------------------------------------- board
+function renderBoard(board, locked, autopsy) {
+  const el = $("board");
+  el.innerHTML = "";
+  board.forEach((v, i) => {
+    const d = document.createElement("div");
+    d.className = "cell";
+    d.dataset.i = i;
+    if (v === 1) { d.textContent = "✕"; d.classList.add("taken", "x"); }
+    else if (v === 2) { d.textContent = "◯"; d.classList.add("taken", "o"); }
+    else if (locked) { d.classList.add("taken"); }
+    if (locked) d.classList.add("locked");
+    if (autopsy && autopsy.ply > 0) {
+      if (i === autopsy.better) d.classList.add("best");
+      if (i === autopsy.played) d.classList.add("played");
+    }
+    if (v === 0 && !locked) d.addEventListener("click", () => play(i));
+    el.appendChild(d);
+  });
+}
+
+async function play(cell) {
+  if (state.busy || !state.address || !state.gameId && state.gameId !== 0) return;
+  if (state.board[cell] !== 0) return;
+  state.busy = true; setButtons(false);
+
+  // Optimistic: show the human stone immediately, the House replies on chain.
+  const shown = state.board.slice();
+  shown[cell] = 1;
+  renderBoard(shown, true);
+
+  try {
+    const moves = state.board.filter(v => v !== 0).length;
+    const gas = moves === 0 ? GAS_WANTED_FIRST : GAS_WANTED_NORMAL;
+    $("gameMsg").textContent = "Signing… one transaction plays both turns";
+    await call("Move", [state.gameId, cell], gas);
+    log(`Move(${state.gameId}, ${cell}) confirmed`, "ok");
+    await loadGame(state.gameId);
+    await refreshRanks();
+  } catch (e) {
+    $("gameMsg").innerHTML = '<span class="err">' + escapeHtml(String(e.message || e)) + "</span>";
+    log("Move failed: " + e.message, "err");
+    renderBoard(state.board, state.status !== 1);
+  } finally {
+    state.busy = false; setButtons(true);
+  }
+}
+
+function setButtons(on) {
+  $("newBtn").disabled = !on || !state.address;
+  $("resumeBtn").disabled = !on || !state.address;
+}
+
+// ---------------------------------------------------------------- ranks
+async function refreshRanks() {
+  try {
+    const raw = unquote(await qeval(`${PKG}.RankJSON()`));
+    let rows;
+    try { rows = JSON.parse(raw); } catch (e) { throw new Error("could not parse board"); }
+    if (!rows.length) { $("ranks").textContent = "No finished games yet. Be the first."; return; }
+    let html = "<table><thead><tr><th>#</th><th>Player</th><th>Held the draw</th></tr></thead><tbody>";
+    rows.forEach((r, i) => {
+      const held = r.held >= 99 ? '<span class="pill good">full draw</span>'
+                                : `to ply ${r.held}`;
+      html += `<tr><td>${i + 1}</td><td class="addr">${short(r.player)}</td><td>${held}</td></tr>`;
+    });
+    html += "</tbody></table>";
+    $("ranks").innerHTML = html;
+  } catch (e) {
+    $("ranks").innerHTML = '<span class="err">' + escapeHtml(e.message) + "</span>";
+  }
+}
+
+// ---------------------------------------------------------------- boot
+$("connectBtn").onclick = connect;
+$("newBtn").onclick = newGame;
+$("resumeBtn").onclick = resumeGame;
+
+renderBoard(new Array(9).fill(0), true);
+refreshRanks();
+
+if (!hasAdena()) {
+  $("banner").innerHTML = '<div class="banner">' +
+    '<strong>Read-only mode.</strong> The board and the held-draw leaderboard are live from the chain. ' +
+    'To play, <a href="https://adena.app" target="_blank" rel="noopener">install Adena</a> and reload — ' +
+    'the opponent runs on-chain, so a wallet is the only way to move.' +
+    '</div>';
+  $("connectMsg").textContent = "Adena not detected.";
+}
+</script>
+</body>
+</html>

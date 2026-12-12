@@ -1,0 +1,13 @@
+# Local development workspace.
+#
+# It exists so `gno test` can resolve the realm's dependency on the engine
+# package without publishing anything to a chain. Path-based use entries point
+# at the local directories, so the two packages are always tested together.
+#
+# Deploying is unaffected: the realm is published with a version dependency on
+# gno.land/p/gnome/engine, and the chain resolves that at deploy time.
+use (
+	"./engine"
+	"./realm"
+	"./realm/misere"
+)

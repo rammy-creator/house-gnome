@@ -1,0 +1,6 @@
+module = "gno.land/r/gnome/ninesquares"
+
+gno = "0.9"
+
+[dependencies]
+"gno.land/p/gnome/engine" = "0.0.0"
