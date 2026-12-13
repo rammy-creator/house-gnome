@@ -5,7 +5,7 @@ anything else first.
 
 ## 1. Play it (60 seconds)
 
-**The realm on gnoweb:** https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares
+**The realm on gnoweb:** https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1
 
 **The web client:** `web/index.html` in this repo — one file, no build step, no dependencies.
 Open it with Adena installed. It is also published to GitHub Pages (see the submission

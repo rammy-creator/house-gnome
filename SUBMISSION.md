@@ -152,7 +152,7 @@ code by script, never typed.
 
 ## Links
 
-- Live realm: https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares
+- Live realm: https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1
 - Source: https://github.com/rammy-creator/house-gnome
 - Judge's path: `JUDGE.md` in the repo
 ```
@@ -172,15 +172,15 @@ Gno, Go, Adena wallet, vanilla HTML/CSS/JS
 | Field | Value |
 |---|---|
 | GitHub | `https://github.com/rammy-creator/house-gnome` |
-| Live demo (realm) | `https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares` |
+| Live demo (realm) | `https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1` |
 | Live demo (site) | GitHub Pages URL after running `./hack/publish-site.sh` |
 
 > **Two deployments are required, and they live at different paths.**
 >
 > | Network | Path | Why |
 > |---|---|---|
-> | Mainnet (`gnoland-1`) | `gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares` | Unused, clean, permanent. The canonical link judges should open. |
-> | Testnet (`onyx-1`) | `gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares-v2` | The original testnet path is occupied by a stale build and **can never be overwritten** (`package already exists`). |
+> | Mainnet (`gnoland-1`) | `gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1` | Unused, clean, permanent. The canonical link judges should open. |
+> | Testnet (`onyx-1`) | `gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares-v2` | The original testnet path is occupied by a stale build and **can never be overwritten** (`package already exists`). |
 >
 > Until the testnet redeploy runs, the old testnet path renders but its game API is missing, so
 > the web client cannot read it. After the redeploy, both paths work and this file must be
@@ -205,7 +205,7 @@ Say almost nothing. Let the screen carry it. The one moment that cannot be faked
 
 ## Before you click submit
 
-- [ ] `bash hack/deploy-all.sh hackkey mainnet` has run and `https://gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares` renders
+- [ ] `bash hack/deploy-all.sh hackkey mainnet` has run and `https://gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1` renders
 - [ ] `bash hack/deploy-all.sh hackkey testnet` has run and the `-v2` realm renders
 - [ ] **Both** links pasted at the **top** of the DoraHacks build Details, labelled
       `Mainnet deployment link:` and `Mainnet realm or package path:`

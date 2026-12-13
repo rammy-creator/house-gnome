@@ -3,7 +3,7 @@
 **You cannot beat it. You can only draw. Drawing is the trophy.**
 
 > ### 🔴 LIVE ON TESTNET
-> **Play / watch:** https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares
+> **Play / watch:** https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1
 >
 > **Chain:** Onyx (`onyx-1`) · Built for the **Gnome Tavern Hackathon**
 >
@@ -81,7 +81,7 @@ Anything that could grow without limit is capped:
 
 | URL | Page |
 |---|---|
-| `/r/.../ninesquares` | Lobby — ledger, trophy wall, recent games |
+| `/r/.../ninesquares/v1` | Lobby — ledger, trophy wall, recent games |
 | `/r/.../ninesquares:game/0` | One board |
 | `/r/.../ninesquares:player/g1…` | A player's full record |
 | `/r/.../ninesquares:help` | Rules |
@@ -115,7 +115,7 @@ Board cells:
 
 ### Watching — no wallet, no setup
 
-Open the [live realm](https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares)
+Open the [live realm](https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1)
 and click any game under **Recent games**. That is a plain read of chain state.
 
 ### Playing — needs a wallet
@@ -134,7 +134,7 @@ no funds and moves no money.
 
 ```sh
 gnokey maketx call \
-  -pkgpath "gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares" \
+  -pkgpath "gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1" \
   -func "Move" -args "0" -args "4" \
   -gas-fee 1000000ugnot -gas-wanted 400000000 \
   -broadcast -chainid onyx-1 \
@@ -273,10 +273,10 @@ Stated plainly, because a limit I hide is a limit a judge finds.
 - **No money is at stake.** Free to play by design: the realm holds no funds, takes no stake
   and moves no GNOT. A move costs network gas and nothing else.
 - **Two networks, two paths.** Mainnet (`gnoland-1`) hosts the permanent build at
-  `gno.land/r/<addr>/ninesquares`. The testnet copy must live at `…/ninesquares-v2`, because a
+  `gno.land/r/<addr>/ninesquares/v1`. The testnet copy must live at `…/ninesquares-v2`, because a
   deployed package can never be overwritten — re-publishing an existing path fails with
   `package already exists`. `hack/deploy-all.sh <key> mainnet|testnet` handles both.
-- **The testnet realm at `…/ninesquares` is stale, and the redeploy has not run yet.** That
+- **The testnet realm at `…/ninesquares/v1` is stale, and the redeploy has not run yet.** That
   build predates the engine extraction: its `$download` export shows four exported functions
   (`NewGame`, `Move`, `Resign`, `Render`) and no engine import. The web client reads
   `MatchJSON` and `RankJSON`, which that build does not export, so **the client cannot load a
@@ -309,7 +309,7 @@ Stated plainly, because a limit I hide is a limit a judge finds.
   literal text.
 - **gnoweb sub-pages use a colon**, not a slash: `/realm:game/0`.
 - **A package path's last element must match the `package` name.** To redeploy under a new
-  name without renaming the package, nest it: `.../ninesquares`.
+  name without renaming the package, nest it: `.../ninesquares/v1`.
 
 ---
 

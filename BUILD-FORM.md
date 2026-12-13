@@ -61,7 +61,7 @@ Open it. Enter your name or handle. One person is fine — teams of one can subm
 | Button | What to paste |
 |---|---|
 | **+ GitHub Repo** | `https://github.com/rammy-creator/house-gnome` |
-| **+ Other** | `https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares` |
+| **+ Other** | `https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1` |
 
 On the **+ Other** one, put this as the label: `Live realm (testnet, gnoweb)`
 
@@ -204,7 +204,7 @@ a better game than losing it at ply 3, and the chain says so.
 
 ## Links
 
-- Live realm (testnet): https://onyx.testnets.gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares
+- Live realm (testnet): https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1
 - Source: https://github.com/rammy-creator/house-gnome
 - Judge's path: `JUDGE.md` in the repo
 
