@@ -2,7 +2,7 @@
 // perfect opponent that lives on-chain.
 //
 // The gnome is not a service and not an oracle. Its brain is the public
-// package gno.land/p/gnome/engine, imported here. Anyone can read it and
+// package gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1, imported here. Anyone can read it and
 // verify it never cheats, because it *cannot* — it only ever sees the board,
 // and it always picks its move with the same deterministic rule. The package
 // is proved unbeatable by exhaustive test, and the same package powers the
@@ -25,7 +25,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/gnome/engine"
+	"gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1"
 )
 
 // rules is the game this realm plays: classic 3x3, three in a row wins.
@@ -186,7 +186,7 @@ func creditDraw(who address) {
 
 // ---------------------------------------------------------------- the brain
 //
-// The search itself lives in gno.land/p/gnome/engine, not here. That matters:
+// The search itself lives in gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1, not here. That matters:
 // the same proved-unbeatable code powers this realm and its misere sibling,
 // and any other realm on Gno can import it rather than reimplement it badly.
 //

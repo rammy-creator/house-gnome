@@ -3,7 +3,7 @@
 //
 // This realm exists to answer one question about House Gnome: is the opponent
 // a package, or is it one realm with a clever trick? It is a package. This
-// file imports gno.land/p/gnome/engine, passes engine.ClassicMisere instead of
+// file imports gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1, passes engine.ClassicMisere instead of
 // engine.Classic, and gets a completely different game out of it — one whose
 // unbeatable-ness was proved by the same exhaustive test that proves the
 // original.
@@ -19,7 +19,7 @@ import (
 
 	"chain/runtime/unsafe"
 
-	"gno.land/p/gnome/engine"
+	"gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1"
 )
 
 // rules is the whole difference between this realm and House Gnome.
@@ -309,7 +309,7 @@ func renderLobby() string {
 	sb.WriteString("The same proved-unbeatable opponent as House Gnome, with the rules turned " +
 		"inside out: **a line of three loses.** The classic game is a sibling realm, not a " +
 		"parent path — see the `ninesquares` realm in the same package set.\n\n")
-	sb.WriteString("It is the same imported package — `gno.land/p/gnome/engine` with " +
+	sb.WriteString("It is the same imported package — `gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1` with " +
 		"`engine.ClassicMisere` instead of `engine.Classic`. The unbeatable-ness is the same " +
 		"exhaustive proof; only the win condition changed.\n\n")
 
