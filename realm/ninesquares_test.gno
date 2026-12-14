@@ -1,7 +1,7 @@
 package ninesquares
 
 import (
-	"gno.land/p/gnome/engine"
+	"gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1"
 
 	"strconv"
 	"strings"

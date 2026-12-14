@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"gno.land/p/gnome/engine"
+	"gno.land/p/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/engine/v1"
 	"gno.land/p/nt/testutils/v0"
 )
 

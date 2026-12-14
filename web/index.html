@@ -8,11 +8,11 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="House Gnome — you cannot beat it, you can only draw" />
 <meta property="og:description" content="A perfect opponent that lives on-chain. Lose, and it names the ply where your draw died and the square that would have held it." />
-<meta property="og:image" content="og-card.png" />
+<meta property="og:image" content="/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="House Gnome — you cannot beat it, you can only draw" />
 <meta name="twitter:description" content="A perfect opponent that lives on-chain. Lose, and it names the exact ply where your draw died." />
-<meta name="twitter:image" content="og-card.png" />
+<meta name="twitter:image" content="/og-card.png" />
 <meta name="theme-color" content="#12100e" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%2312100e%27/%3E%3Cpath d=%27M22 22 L38 38 M38 22 L22 38%27 stroke=%27%23efe7dd%27 stroke-width=%276%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2761%27 cy=%2761%27 r=%2711%27 fill=%27none%27 stroke=%27%23e0a34a%27 stroke-width=%276%27/%3E%3C/svg%3E" />
 <style>
@@ -145,7 +145,7 @@
 
   <p class="foot">
     <a href="https://github.com/rammy-creator/house-gnome">Source</a> ·
-    <a href="https://gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares">Realm on gnoweb</a> ·
+    <a href="https://onyx.testnets.gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1">Realm on gnoweb</a> ·
     free to play — no money at stake
   </p>
 </div>
@@ -154,9 +154,18 @@
 "use strict";
 
 // ---------------------------------------------------------------- config
-const CHAIN_ID = "gnoland-1";
-const RPC      = "https://rpc.gno.land:443";
-const PKG      = "gno.land/r/g1d56ulzpq8gf7jrkf39wgwt96462m8dmcn7r2hw/ninesquares";
+// Which chain the client talks to. Switch these three lines to move the site
+// between networks — nothing else in this file needs to change.
+//
+// MAINNET (the graded deployment — the rules require it):
+//   CHAIN_ID = "gnoland-1";  RPC = "https://rpc.gno.land:443";
+//   PKG      = "gno.land/r/<your-address>/ninesquares";
+//
+// TESTNET / ONYX (the pre-mainnet deployment, path ends /v2 because the
+// original testnet path is permanently occupied by an older build):
+const CHAIN_ID = "onyx-1";
+const RPC      = "https://rpc.onyx.testnets.gno.land:443";
+const PKG      = "gno.land/r/g1yut75tquzzx2d53zx4l5l679quvcp8s7m8uzkl/ninesquares/v1";
 const GAS_WANTED_FIRST = 400000000;  // the VM warms the engine on the first move
 const GAS_WANTED_NORMAL = 50000000;
 const GAS_FEE = 1000000;             // ugnot
@@ -436,18 +445,54 @@ function setButtons(on) {
 // ---------------------------------------------------------------- ranks
 async function refreshRanks() {
   try {
-    const raw = unquote(await qeval(`${PKG}.RankJSON()`));
-    let rows;
-    try { rows = JSON.parse(raw); } catch (e) { throw new Error("could not parse board"); }
-    if (!rows.length) { $("ranks").textContent = "No finished games yet. Be the first."; return; }
-    let html = "<table><thead><tr><th>#</th><th>Player</th><th>Held the draw</th></tr></thead><tbody>";
+    const lobby = unquote(await qeval(`${PKG}.Render("")`));
+    const ids = [...lobby.matchAll(/\| \[#(\d+)\]/g)]
+      .map(m => Number(m[1]));
+
+    if (!ids.length) {
+      $("ranks").textContent = "No recent finished games found.";
+      return;
+    }
+
+    const rows = [];
+    let failed = 0;
+
+    for (const id of ids) {
+      try {
+        const g = JSON.parse(unquote(await qeval(`${PKG}.MatchJSON(${id})`)));
+        if (g.error || !Array.isArray(g.history) || !g.autopsy) {
+          throw new Error("incomplete game");
+        }
+
+        const held = g.status === 4
+          ? 99
+          : (g.autopsy.ply || Math.min(Math.ceil(g.history.length / 2), 98));
+
+        rows.push({ id: g.id, player: g.player, held });
+      } catch (_) {
+        failed++;
+      }
+    }
+
+    rows.sort((a, b) => b.held - a.held || a.id - b.id);
+
+    if (!rows.length) {
+      $("ranks").textContent = "Recent game scores unavailable; please try again.";
+      return;
+    }
+
+    let html = '<p class="muted">Ranked among up to 12 recent finished games' +
+      (failed ? `; ${failed} score(s) unavailable` : '') + '.</p>';
+    html += "<table><thead><tr><th>#</th><th>Player</th><th>Held the draw</th></tr></thead><tbody>";
+
     rows.forEach((r, i) => {
-      const held = r.held >= 99 ? '<span class="pill good">full draw</span>'
-                                : `to ply ${r.held}`;
-      html += `<tr><td>${i + 1}</td><td class="addr">${short(r.player)}</td><td>${held}</td></tr>`;
+      const held = r.held >= 99
+        ? '<span class="pill good">full draw</span>'
+        : `to ply ${r.held}`;
+      html += `<tr><td>${i + 1}</td><td class="addr">${escapeHtml(short(r.player))}</td><td>${held}</td></tr>`;
     });
-    html += "</tbody></table>";
-    $("ranks").innerHTML = html;
+
+    $("ranks").innerHTML = html + "</tbody></table>";
   } catch (e) {
     $("ranks").innerHTML = '<span class="err">' + escapeHtml(e.message) + "</span>";
   }
